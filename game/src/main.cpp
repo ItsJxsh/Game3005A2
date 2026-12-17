@@ -32,6 +32,8 @@ struct AngryBirds
     std::vector<Entity> entities;
     std::vector<Entity> birds;
 	std::vector<Entity> pigs;
+	std::vector<Entity> blocks;
+	std::vector<Entity> ground;
 };
 
 void AppInitBallPit(BallPit* ball_pit);
@@ -419,6 +421,40 @@ void AppDrawColliderTest(ColliderTest& test)
 void AppInitAngryBirds(AngryBirds* angrybirds)
 {
 	angrybirds->entities.clear();
+	angrybirds->birds.clear();
+    angrybirds->pigs.clear();
+	angrybirds->blocks.clear();
+	angrybirds->ground.clear();
+
+    Entity ground{};
+    ground.pos = { GetScreenWidth() / 2.0f, GetScreenHeight() - 20.0f };
+    ground.color = GRAY;
+    ground.collider.type = COLLIDER_TYPE_AABB;
+    ground.collider.aabb.half_extents = { 800.0f, 20.0f };
+	ground.coeff_restitution = 0.5f;
+	ground.coeff_friction = 0.5f;
+    angrybirds->ground.push_back(ground);
+
+	Entity leftWall{};
+	leftWall.pos = { 0.0f, GetScreenHeight() / 2.0f };
+	leftWall.color = GRAY;
+	leftWall.collider.type = COLLIDER_TYPE_PLANE;
+	leftWall.collider.plane.normal = { 1.0f, 0.0f };
+	angrybirds->ground.push_back(leftWall);
+    
+	Entity rightWall{};
+	rightWall.pos = { (float)GetScreenWidth(), GetScreenHeight() / 2.0f };
+	rightWall.color = GRAY;
+	rightWall.collider.type = COLLIDER_TYPE_PLANE;
+	rightWall.collider.plane.normal = { -1.0f, 0.0f };
+	angrybirds->ground.push_back(rightWall);
+
+	Entity topWall{};
+	topWall.pos = { GetScreenWidth() / 2.0f, 0.0f };
+	topWall.color = GRAY;
+	topWall.collider.type = COLLIDER_TYPE_PLANE;
+	topWall.collider.plane.normal = { 0.0f, 1.0f };
+	angrybirds->ground.push_back(topWall);
 
 }
 
@@ -461,22 +497,40 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
         }
 	}
 
-    if (Entity& bird = angrybirds->birds.back(); !bird.grabbed && IsKeyPressed(KEY_SPACE))
+    if (!angrybirds->birds.empty()) 
     {
-        if (bird.collider.type == COLLIDER_TYPE_CIRCLE)
+        if (!bird.grabbed && IsKeyPressed(KEY_SPACE))
         {
-            bird.collider.type = COLLIDER_TYPE_AABB;
-            bird.collider.aabb.half_extents = { 25.0f, 25.0f };
-            bird.mass_inverse = 1.0f / 5.0f;
-            bird.color = BLUE;
+            if (bird.collider.type == COLLIDER_TYPE_CIRCLE)
+            {
+                bird.collider.type = COLLIDER_TYPE_AABB;
+                bird.collider.aabb.half_extents = { 25.0f, 25.0f };
+                bird.mass_inverse = 1.0f / 5.0f;
+                bird.color = BLUE;
 
+            }
+            else if (bird.collider.type == COLLIDER_TYPE_AABB)
+            {
+                bird.collider.type = COLLIDER_TYPE_CIRCLE;
+                bird.collider.circle.radius = 25.0f;
+                bird.mass_inverse = 1.0f / 2.0f;
+                bird.color = RED;
+            }
         }
-        else if (bird.collider.type == COLLIDER_TYPE_AABB)
+    }
+
+    for (const Entity& g : angrybirds->ground)
+    {
+        for (Entity& e : angrybirds->birds)
         {
-            bird.collider.type = COLLIDER_TYPE_CIRCLE;
-            bird.collider.circle.radius = 25.0f;
-            bird.mass_inverse = 1.0f / 2.0f;
-            bird.color = RED;
+			CollisionFunc func = COLLISION_TABLE[e.collider.type][g.collider.type];
+			bool collision = func(e.pos, e.collider, g.pos, g.collider, nullptr);
+			if (collision)
+			{
+				e.collision = true;
+				e.destroy = true;
+				angrybirds->birds.pop_back();
+			}
         }
     }
 
@@ -484,12 +538,6 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
     {
         e.collision = false;
         EntityUpdate(e, dt);
-
-		if (e.pos.y > GetScreenHeight())
-		{
-			e.destroy = true;
-			angrybirds->birds.pop_back();
-		}
     }
 
     std::vector<EntityHit> hits = WorldDetectCollisions(angrybirds->birds);
@@ -502,6 +550,11 @@ void AppDrawAngryBirds(const AngryBirds& angrybirds)
 
     DrawRectangle(240.0f, (float)GetScreenHeight() - 250.0f, 20.0f, 250.0f, BROWN);
     DrawCircleV({ 250.0f, (float)GetScreenHeight() - 250.0f }, 5.0f, BLACK);
+	for (const Entity& g : angrybirds.ground)
+	{
+		DrawCollider(g.pos, g.collider, g.color);
+	}
+
     for (const Entity& e : angrybirds.birds)
     {
         DrawCollider(e.pos, e.collider, e.color);
