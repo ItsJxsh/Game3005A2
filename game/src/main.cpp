@@ -629,6 +629,34 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
 
 	std::vector<EntityHit> hits = WorldDetectCollisions(angrybirds->entities);
 	WorldResolveCollisions(hits);
+
+    for (const EntityHit& hit : hits)
+    {
+
+        //collision for birds vs planes
+        if (hit.a->entity_type == BIRD && hit.b->entity_type == GROUND)
+            hit.a->marked_destroy = true;
+
+        if (hit.b->entity_type == BIRD && hit.a->entity_type == GROUND)
+            hit.b->marked_destroy = true;
+
+        //collision for birds vs pigs
+    }
+
+    for (Entity e : angrybirds->entities)
+    {
+        if (e.marked_destroy)
+        {
+            Entity entityToDestroy = e;
+            e = angrybirds->entities.back();
+            angrybirds->entities.pop_back();
+
+            if (entityToDestroy.on_destroy != nullptr)
+            {
+                entityToDestroy.on_destroy(entityToDestroy, angrybirds->entities);
+            }
+        }
+    }
 }
 
 void AppDrawAngryBirds(const AngryBirds& angrybirds)
