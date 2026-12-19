@@ -579,47 +579,44 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
         NewBird = &angrybirds->entities.back();
 	}
 	
-	Entity& bird = angrybirds->entities.back();
-	if (!bird.launched)
+	if (NewBird != nullptr && !NewBird->launched)
 	{
 	    if (IsMouseButtonDown(0))
 	    {
-	        Entity& bird = angrybirds->entities.back();
-	        bird.pos.x = Clamp(mouse_pos.x, slingshot_pos.x - 200.0f, slingshot_pos.x);
-	        bird.pos.y = Clamp(mouse_pos.y, slingshot_pos.y - 150.0f, slingshot_pos.y + 150.0f);
-	        bird.grabbed = true;
+	        NewBird->pos.x = Clamp(mouse_pos.x, slingshot_pos.x - 200.0f, slingshot_pos.x);
+            NewBird->pos.y = Clamp(mouse_pos.y, slingshot_pos.y - 150.0f, slingshot_pos.y + 150.0f);
+            NewBird->grabbed = true;
 	    }
 
 	    if (IsMouseButtonReleased(0))
 	    {
-	        Entity& bird = angrybirds->entities.back();
-	        Vector2 launch_dir = Vector2Normalize(slingshot_pos - mouse_pos);
-	        Vector2 launch_force = launch_dir * Vector2Length(slingshot_pos - mouse_pos) * 5.0f;
-	        bird.vel = launch_force * bird.mass_inverse;
-	        bird.gravity_scale = 1.0f;
-	        bird.coeff_restitution = 0.5f;
-	        bird.launched = true;
+	        Vector2 launch_dir = Vector2Normalize(slingshot_pos - NewBird->pos);
+	        Vector2 launch_force = launch_dir * Vector2Length(slingshot_pos - NewBird->pos) * 5.0f;
+            NewBird->vel = launch_force * NewBird->mass_inverse;
+            NewBird->gravity_scale = 1.0f;
+            NewBird->coeff_restitution = 0.5f;
+            NewBird->launched = true;
 	    }
 	}
 
-	if (!angrybirds->entities.empty())
+	if (NewBird != nullptr)
 	{
-	    if (!bird.grabbed && IsKeyPressed(KEY_SPACE))
+	    if (!NewBird->grabbed && IsKeyPressed(KEY_SPACE))
 	    {
-	        if (bird.collider.type == COLLIDER_TYPE_CIRCLE)
+	        if (NewBird->collider.type == COLLIDER_TYPE_CIRCLE)
 	        {
-	            bird.collider.type = COLLIDER_TYPE_AABB;
-	            bird.collider.aabb.half_extents = { 20.0f, 20.0f };
-	            bird.mass_inverse = 1.0f / 3.0f;
-	            bird.color = BLUE;
+                NewBird->collider.type = COLLIDER_TYPE_AABB;
+                NewBird->collider.aabb.half_extents = { 20.0f, 20.0f };
+                NewBird->mass_inverse = 1.0f / 3.0f;
+                NewBird->color = BLUE;
 
 	        }
-	        else if (bird.collider.type == COLLIDER_TYPE_AABB)
+	        else if (NewBird->collider.type == COLLIDER_TYPE_AABB)
 	        {
-	            bird.collider.type = COLLIDER_TYPE_CIRCLE;
-	            bird.collider.circle.radius = 20.0f;
-	            bird.mass_inverse = 1.0f / 2.0f;
-	            bird.color = RED;
+                NewBird->collider.type = COLLIDER_TYPE_CIRCLE;
+                NewBird->collider.circle.radius = 20.0f;
+                NewBird->mass_inverse = 1.0f / 2.0f;
+                NewBird->color = RED;
 	        }
 	    }
 	}
