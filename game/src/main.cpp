@@ -509,6 +509,31 @@ void AppInitAngryBirds(AngryBirds* angrybirds)
     angrybirds->blocks.push_back(block7);
 
 
+    //spawn pigs
+
+    Entity pig1{};
+    pig1.pos = { 800, GetScreenHeight() - 50.0f };
+    angrybirds->pigs.push_back(pig1);
+
+    Entity pig2{};
+    pig2.pos = { 900, GetScreenHeight() - 50.0f };
+    angrybirds->pigs.push_back(pig2);
+
+    Entity pig3{};
+    pig3.pos = { 850, GetScreenHeight() - 350.0f };
+    angrybirds->pigs.push_back(pig3);
+
+
+    for (Entity& pig : angrybirds->pigs)
+    {
+        pig.color = GREEN;
+        pig.collider.type = COLLIDER_TYPE_CIRCLE;
+        pig.collider.circle.radius = 20.0f;
+        pig.coeff_friction = 0.5f;
+        pig.coeff_restitution = 0.25f;
+        pig.mass_inverse = 1 / 2.0f;
+        pig.gravity_scale = 1.0f;
+    }
 
 }
 
@@ -524,7 +549,7 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
         Entity bird{};
 		bird.pos = slingshot_pos;
         bird.collider.type = COLLIDER_TYPE_CIRCLE;
-        bird.collider.circle.radius = 25.0f;
+        bird.collider.circle.radius = 20.0f;
         bird.color = RED;
         bird.gravity_scale = 0.0f;
         bird.mass_inverse = 1.0f / 2.0f;
@@ -563,7 +588,7 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
             if (bird.collider.type == COLLIDER_TYPE_CIRCLE)
             {
                 bird.collider.type = COLLIDER_TYPE_AABB;
-                bird.collider.aabb.half_extents = { 25.0f, 25.0f };
+                bird.collider.aabb.half_extents = { 20.0f, 20.0f };
                 bird.mass_inverse = 1.0f / 3.0f;
                 bird.color = BLUE;
 
@@ -571,7 +596,7 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
             else if (bird.collider.type == COLLIDER_TYPE_AABB)
             {
                 bird.collider.type = COLLIDER_TYPE_CIRCLE;
-                bird.collider.circle.radius = 25.0f;
+                bird.collider.circle.radius = 20.0f;
                 bird.mass_inverse = 1.0f / 2.0f;
                 bird.color = RED;
             }
@@ -579,11 +604,7 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
     }
 
 
-    for (Entity& b : angrybirds->blocks)
-    {
-        b.collision = false;
-        EntityUpdate(b, dt);
-    }
+    //COLLISIONS AGAINST GROUND
 
     for (Entity& g : angrybirds->ground)
     {
@@ -616,8 +637,61 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
                 
             }
         }
+
+        for (Entity& p : angrybirds->pigs)
+        {
+            CollisionFunc func = COLLISION_TABLE[p.collider.type][g.collider.type];
+            bool collision = func(p.pos, p.collider, g.pos, g.collider, &mtv);
+            if (collision)
+            {
+                p.pos += mtv;
+
+                Vector2 normal = Vector2Normalize(mtv);
+                float into_ground = Vector2DotProduct(p.vel, normal);
+                if (into_ground < 0.0f)
+                {
+                    p.vel -= normal * into_ground;
+                }
+
+            }
+        }
         
     }
+
+    //COLLISIONS AGAINST BLOCKS
+
+    for (Entity& b : angrybirds->blocks)
+    {
+        for (Entity& e : angrybirds->birds)
+        {
+            CollisionFunc func = COLLISION_TABLE[e.collider.type][b.collider.type];
+            bool collision = func(e.pos, e.collider, b.pos, b.collider, &mtv);
+            if (collision)
+            {
+                e.pos += mtv;
+            }
+        }
+
+        for (Entity& p : angrybirds->pigs)
+        {
+            CollisionFunc func = COLLISION_TABLE[p.collider.type][b.collider.type];
+            bool collision = func(p.pos, p.collider, b.pos, b.collider, &mtv);
+            if (collision)
+            {
+                p.pos += mtv;
+
+                Vector2 normal = Vector2Normalize(mtv);
+                float into_boxY = Vector2DotProduct(p.vel, normal);
+                if (into_boxY < 0.0f)
+                {
+                    p.vel -= normal * into_boxY;
+                }
+
+            }
+        }
+
+    }
+
 
     for (Entity& e : angrybirds->birds)
     {
@@ -625,6 +699,17 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
         EntityUpdate(e, dt);
     }
 
+    for (Entity& b : angrybirds->blocks)
+    {
+        b.collision = false;
+        EntityUpdate(b, dt);
+    }
+
+    for (Entity& p : angrybirds->pigs)
+    {
+        p.collision = false;
+        EntityUpdate(p, dt);
+    }
 
     for (Entity& g : angrybirds->ground)
     {
@@ -634,6 +719,9 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
 
     std::vector<EntityHit> hitsBlocks = WorldDetectCollisions(angrybirds->blocks);
     WorldResolveCollisions(hitsBlocks);
+
+    std::vector<EntityHit> hitsPigs = WorldDetectCollisions(angrybirds->pigs);
+    WorldResolveCollisions(hitsPigs);
 
     std::vector<EntityHit> hitsBirds = WorldDetectCollisions(angrybirds->birds);
     WorldResolveCollisions(hitsBirds);
@@ -649,6 +737,11 @@ void AppDrawAngryBirds(const AngryBirds& angrybirds)
 	{
 		DrawCollider(g.pos, g.collider, g.color);
 	}
+
+    for (const Entity& p : angrybirds.pigs)
+    {
+        DrawCollider(p.pos, p.collider, p.color);
+    }
 
     for (const Entity& b : angrybirds.blocks)
     {
