@@ -512,8 +512,8 @@ void AppInitAngryBirds(AngryBirds* angrybirds)
             entity.collider.type = COLLIDER_TYPE_AABB;
             entity.collider.aabb.half_extents = {35.0f, 35.0f };
             entity.coeff_friction = 0.4f;
-            entity.coeff_restitution = 0.25f;
-            entity.mass_inverse = 1 / 2.0f;
+            entity.coeff_restitution = 0.0f;
+            entity.mass_inverse = 1.0f;
             entity.gravity_scale = 1.0f;
         }
 
@@ -524,8 +524,9 @@ void AppInitAngryBirds(AngryBirds* angrybirds)
             entity.collider.circle.radius = 20.0f;
             entity.coeff_friction = 0.2f;
             entity.coeff_restitution = 0.25f;
-            entity.mass_inverse = 1 / 2.0f;
+            entity.mass_inverse = 1 / 3.0f;
             entity.gravity_scale = 1.0f;
+            entity.toughness = 100.0f;
         }
 	}
 
@@ -538,7 +539,7 @@ void AppInitAngryBirds(AngryBirds* angrybirds)
 	block7.collider.type = COLLIDER_TYPE_AABB;
 	block7.collider.aabb.half_extents = { 185.0f, 30.0f };
 	block7.coeff_friction = 0.5f;
-	block7.coeff_restitution = 0.25f;
+	block7.coeff_restitution = 0.0f;
 	block7.mass_inverse = 1 / 2.0f;
 	block7.gravity_scale = 1.0f;
 	angrybirds->entities.push_back(block7);
@@ -640,15 +641,14 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
         if (hit.b->entity_type == BIRD && hit.a->entity_type == GROUND)
             hit.b->marked_destroy = true;
 
-        //collision for birds vs pigs
     }
 
-    for (Entity e : angrybirds->entities)
+    for (int i = 0; i < angrybirds->entities.size(); i++)
     {
-        if (e.marked_destroy)
+        if (angrybirds->entities[i].marked_destroy)
         {
-            Entity entityToDestroy = e;
-            e = angrybirds->entities.back();
+            Entity entityToDestroy = angrybirds->entities[i];
+            angrybirds->entities[i] = angrybirds->entities.back();
             angrybirds->entities.pop_back();
 
             if (entityToDestroy.on_destroy != nullptr)

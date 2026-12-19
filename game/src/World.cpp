@@ -87,6 +87,13 @@ void WorldResolveCollisions(std::vector<EntityHit> hits)
 
         hit.a->vel += ti * invMass1;
         hit.b->vel -= ti * invMass2;
+
+        //Collision Toughness check
+        if (hit.a->entity_type == PIG && j > hit.a->toughness)
+            hit.a->marked_destroy = true;
+
+        if (hit.b->entity_type == PIG && j > hit.b->toughness)
+            hit.b->marked_destroy = true;
     }
     
 
