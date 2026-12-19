@@ -460,15 +460,54 @@ void AppInitAngryBirds(AngryBirds* angrybirds)
 
     //Tower Blocks
     Entity block1{};
-    block1.pos = { 400, GetScreenHeight() - 200.0f };
-    block1.color = BROWN;
-    block1.collider.type = COLLIDER_TYPE_AABB;
-    block1.collider.aabb.half_extents = { 40.0f, 40.0f };
-    block1.coeff_friction = 0.5f;
-    block1.coeff_restitution = 0.25f;
-    block1.mass_inverse = 1 / 2.0f;
-    block1.gravity_scale = 1.0f;
+    block1.pos = { 700, GetScreenHeight() - 100.0f };
     angrybirds->blocks.push_back(block1);
+
+    Entity block2{};
+    block2.pos = { 700, GetScreenHeight() - 135.0f };
+    angrybirds->blocks.push_back(block2);
+
+    Entity block3{};
+    block3.pos = { 700, GetScreenHeight() - 170.0f };
+    angrybirds->blocks.push_back(block3);
+
+    Entity block4{};
+    block1.pos = { 1000, GetScreenHeight() - 100.0f };
+    angrybirds->blocks.push_back(block1);
+
+    Entity block5{};
+    block2.pos = { 1000, GetScreenHeight() - 135.0f };
+    angrybirds->blocks.push_back(block2);
+
+    Entity block6{};
+    block3.pos = { 1000, GetScreenHeight() - 170.0f };
+    angrybirds->blocks.push_back(block3);
+
+
+    for (Entity& block : angrybirds->blocks)
+    {
+        block.color = BROWN;
+        block.collider.type = COLLIDER_TYPE_AABB;
+        block.collider.aabb.half_extents = {35.0f, 35.0f };
+        block.coeff_friction = 0.5f;
+        block.coeff_restitution = 0.25f;
+        block.mass_inverse = 1 / 2.0f;
+        block.gravity_scale = 1.0f;
+    }
+
+
+    //special horizontal large block
+    Entity block7{};
+    block7.pos = { 850, GetScreenHeight() - 205.0f };
+    block7.color = BROWN;
+    block7.collider.type = COLLIDER_TYPE_AABB;
+    block7.collider.aabb.half_extents = { 185.0f, 30.0f };
+    block7.coeff_friction = 0.5f;
+    block7.coeff_restitution = 0.25f;
+    block7.mass_inverse = 1 / 2.0f;
+    block7.gravity_scale = 1.0f;
+    angrybirds->blocks.push_back(block7);
+
 
 
 }
@@ -546,7 +585,7 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
         EntityUpdate(b, dt);
     }
 
-    for (const Entity& g : angrybirds->ground)
+    for (Entity& g : angrybirds->ground)
     {
         for (Entity& e : angrybirds->birds)
         {
@@ -567,6 +606,14 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
             if (collision)
             {
                 b.pos += mtv;
+
+                Vector2 normal = Vector2Normalize(mtv);
+                float into_ground = Vector2DotProduct(b.vel, normal);
+                if (into_ground < 0.0f)
+                {
+                    b.vel -= normal * into_ground;
+                }
+                
             }
         }
         
