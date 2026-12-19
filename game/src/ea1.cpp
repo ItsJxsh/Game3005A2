@@ -26,6 +26,14 @@ enum ColliderType
     COLLIDER_TYPE_PLANE
 };
 
+enum EType
+{
+    BIRD,
+    BLOCK,
+    GROUND,
+    PIG
+};
+
 struct CircleCollider
 {
     float radius;
@@ -85,10 +93,12 @@ struct Entity
     DestroyCallback on_destroy;
     bool collision;
     int collision_count;
+    EType entity_type;
 
     float toughness;
     bool grabbed = false;
     bool launched = false;
+    bool marked_destroy = false;
 };
 
 struct EntityHit

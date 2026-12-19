@@ -30,10 +30,6 @@ struct Forces
 struct AngryBirds
 {
     std::vector<Entity> entities;
-    std::vector<Entity> birds;
-	std::vector<Entity> pigs;
-	std::vector<Entity> blocks;
-	std::vector<Entity> ground;
 };
 
 void AppInitBallPit(BallPit* ball_pit);
@@ -421,119 +417,131 @@ void AppDrawColliderTest(ColliderTest& test)
 void AppInitAngryBirds(AngryBirds* angrybirds)
 {
 	angrybirds->entities.clear();
-	angrybirds->birds.clear();
-    angrybirds->pigs.clear();
-	angrybirds->blocks.clear();
-	angrybirds->ground.clear();
 
-    //Ground AABB
+	//Ground AABB
     Entity ground{};
+    ground.entity_type = GROUND;
     ground.pos = { GetScreenWidth() / 2.0f, GetScreenHeight() - 20.0f };
     ground.color = GRAY;
     ground.collider.type = COLLIDER_TYPE_AABB;
     ground.collider.aabb.half_extents = { 800.0f, 20.0f };
 	ground.coeff_restitution = 0.5f;
 	ground.coeff_friction = 0.5f;
-    angrybirds->ground.push_back(ground);
+	angrybirds->entities.push_back(ground);
 
-    //Walls
+	//Walls
 	Entity leftWall{};
+    leftWall.entity_type = GROUND;
 	leftWall.pos = { 0.0f, GetScreenHeight() / 2.0f };
 	leftWall.color = GRAY;
 	leftWall.collider.type = COLLIDER_TYPE_PLANE;
 	leftWall.collider.plane.normal = { 1.0f, 0.0f };
-	angrybirds->ground.push_back(leftWall);
+	angrybirds->entities.push_back(leftWall);
     
 	Entity rightWall{};
+    rightWall.entity_type = GROUND;
 	rightWall.pos = { (float)GetScreenWidth(), GetScreenHeight() / 2.0f };
 	rightWall.color = GRAY;
 	rightWall.collider.type = COLLIDER_TYPE_PLANE;
 	rightWall.collider.plane.normal = { -1.0f, 0.0f };
-	angrybirds->ground.push_back(rightWall);
+	angrybirds->entities.push_back(rightWall);
 
 	Entity topWall{};
+    topWall.entity_type = GROUND;
 	topWall.pos = { GetScreenWidth() / 2.0f, 0.0f };
 	topWall.color = GRAY;
 	topWall.collider.type = COLLIDER_TYPE_PLANE;
 	topWall.collider.plane.normal = { 0.0f, 1.0f };
-	angrybirds->ground.push_back(topWall);
+	angrybirds->entities.push_back(topWall);
 
-    //Tower Blocks
-    Entity block1{};
-    block1.pos = { 700, GetScreenHeight() - 100.0f };
-    angrybirds->blocks.push_back(block1);
+	//Tower Blocks
+	Entity block1{};
+	block1.entity_type = BLOCK;
+	block1.pos = { 700, GetScreenHeight() - 100.0f };
+	angrybirds->entities.push_back(block1);
 
-    Entity block2{};
-    block2.pos = { 700, GetScreenHeight() - 135.0f };
-    angrybirds->blocks.push_back(block2);
+	Entity block2{};
+    block2.entity_type = BLOCK;
+	block2.pos = { 700, GetScreenHeight() - 135.0f };
+	angrybirds->entities.push_back(block2);
 
-    Entity block3{};
-    block3.pos = { 700, GetScreenHeight() - 170.0f };
-    angrybirds->blocks.push_back(block3);
+	Entity block3{};
+    block3.entity_type = BLOCK;
+	block3.pos = { 700, GetScreenHeight() - 170.0f };
+	angrybirds->entities.push_back(block3);
 
-    Entity block4{};
-    block1.pos = { 1000, GetScreenHeight() - 100.0f };
-    angrybirds->blocks.push_back(block1);
+	Entity block4{};
+    block4.entity_type = BLOCK;
+	block4.pos = { 1000, GetScreenHeight() - 100.0f };
+	angrybirds->entities.push_back(block4);
 
-    Entity block5{};
-    block2.pos = { 1000, GetScreenHeight() - 135.0f };
-    angrybirds->blocks.push_back(block2);
+	Entity block5{};
+    block5.entity_type = BLOCK;
+	block5.pos = { 1000, GetScreenHeight() - 135.0f };
+	angrybirds->entities.push_back(block5);
 
-    Entity block6{};
-    block3.pos = { 1000, GetScreenHeight() - 170.0f };
-    angrybirds->blocks.push_back(block3);
-
-
-    for (Entity& block : angrybirds->blocks)
-    {
-        block.color = BROWN;
-        block.collider.type = COLLIDER_TYPE_AABB;
-        block.collider.aabb.half_extents = {35.0f, 35.0f };
-        block.coeff_friction = 0.5f;
-        block.coeff_restitution = 0.25f;
-        block.mass_inverse = 1 / 2.0f;
-        block.gravity_scale = 1.0f;
-    }
-
-
-    //special horizontal large block
-    Entity block7{};
-    block7.pos = { 850, GetScreenHeight() - 205.0f };
-    block7.color = BROWN;
-    block7.collider.type = COLLIDER_TYPE_AABB;
-    block7.collider.aabb.half_extents = { 185.0f, 30.0f };
-    block7.coeff_friction = 0.5f;
-    block7.coeff_restitution = 0.25f;
-    block7.mass_inverse = 1 / 2.0f;
-    block7.gravity_scale = 1.0f;
-    angrybirds->blocks.push_back(block7);
+	Entity block6{};
+    block6.entity_type = BLOCK;
+	block6.pos = { 1000, GetScreenHeight() - 170.0f };
+	angrybirds->entities.push_back(block6);
 
 
     //spawn pigs
 
-    Entity pig1{};
-    pig1.pos = { 800, GetScreenHeight() - 50.0f };
-    angrybirds->pigs.push_back(pig1);
+	Entity pig1{};
+    pig1.entity_type = PIG;
+	pig1.pos = { 800, GetScreenHeight() - 50.0f };
+	angrybirds->entities.push_back(pig1);
 
-    Entity pig2{};
-    pig2.pos = { 900, GetScreenHeight() - 50.0f };
-    angrybirds->pigs.push_back(pig2);
+	Entity pig2{};
+    pig2.entity_type = PIG;
+	pig2.pos = { 900, GetScreenHeight() - 50.0f };
+	angrybirds->entities.push_back(pig2);
 
-    Entity pig3{};
-    pig3.pos = { 850, GetScreenHeight() - 350.0f };
-    angrybirds->pigs.push_back(pig3);
+	Entity pig3{};
+    pig3.entity_type = PIG;
+	pig3.pos = { 850, GetScreenHeight() - 350.0f };
+	angrybirds->entities.push_back(pig3);
 
 
-    for (Entity& pig : angrybirds->pigs)
-    {
-        pig.color = GREEN;
-        pig.collider.type = COLLIDER_TYPE_CIRCLE;
-        pig.collider.circle.radius = 20.0f;
-        pig.coeff_friction = 0.5f;
-        pig.coeff_restitution = 0.25f;
-        pig.mass_inverse = 1 / 2.0f;
-        pig.gravity_scale = 1.0f;
-    }
+	for (Entity& entity : angrybirds->entities)
+	{
+        if (entity.entity_type == BLOCK)
+        {
+            entity.color = BROWN;
+            entity.collider.type = COLLIDER_TYPE_AABB;
+            entity.collider.aabb.half_extents = {35.0f, 35.0f };
+            entity.coeff_friction = 0.5f;
+            entity.coeff_restitution = 0.25f;
+            entity.mass_inverse = 1 / 2.0f;
+            entity.gravity_scale = 1.0f;
+        }
+
+        else if (entity.entity_type == PIG)
+        {
+            entity.color = GREEN;
+            entity.collider.type = COLLIDER_TYPE_CIRCLE;
+            entity.collider.circle.radius = 20.0f;
+            entity.coeff_friction = 0.5f;
+            entity.coeff_restitution = 0.25f;
+            entity.mass_inverse = 1 / 2.0f;
+            entity.gravity_scale = 1.0f;
+        }
+	}
+
+
+	//special horizontal large block
+	Entity block7{};
+    block7.entity_type = BLOCK;
+	block7.pos = { 850, GetScreenHeight() - 205.0f };
+	block7.color = BROWN;
+	block7.collider.type = COLLIDER_TYPE_AABB;
+	block7.collider.aabb.half_extents = { 185.0f, 30.0f };
+	block7.coeff_friction = 0.5f;
+	block7.coeff_restitution = 0.25f;
+	block7.mass_inverse = 1 / 2.0f;
+	block7.gravity_scale = 1.0f;
+	angrybirds->entities.push_back(block7);
 
 }
 
@@ -542,189 +550,88 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
     float dt = GetFrameTime();
 	Vector2 slingshot_pos = { 250.0f, (float)GetScreenHeight() - 250.0f };
     Vector2 mouse_pos = GetMousePosition();
-    Vector2 mtv = Vector2Zeros;
+	Vector2 mtv = Vector2Zeros;
 
-    if (angrybirds->birds.empty()) 
+    Entity* NewBird = nullptr;
+
+    for (Entity& e : angrybirds->entities)
     {
-        Entity bird{};
-		bird.pos = slingshot_pos;
-        bird.collider.type = COLLIDER_TYPE_CIRCLE;
-        bird.collider.circle.radius = 20.0f;
-        bird.color = RED;
-        bird.gravity_scale = 0.0f;
-        bird.mass_inverse = 1.0f / 2.0f;
-        bird.coeff_restitution = 0.5f;
-        bird.coeff_friction = 0.5f;
-        angrybirds->birds.push_back(bird);
+        if (e.entity_type == BIRD && !e.marked_destroy)
+        {
+            NewBird = &e;
+            break;
+        }
     }
+
+	if (NewBird == nullptr)
+	{
+	    Entity bird{};
+        bird.entity_type = BIRD;
+		bird.pos = slingshot_pos;
+	    bird.collider.type = COLLIDER_TYPE_CIRCLE;
+	    bird.collider.circle.radius = 20.0f;
+	    bird.color = RED;
+	    bird.gravity_scale = 0.0f;
+	    bird.mass_inverse = 1.0f / 2.0f;
+	    bird.coeff_restitution = 0.5f;
+	    bird.coeff_friction = 0.5f;
+	    angrybirds->entities.push_back(bird);
+        NewBird = &angrybirds->entities.back();
+	}
 	
-    Entity& bird = angrybirds->birds.back();
+	Entity& bird = angrybirds->entities.back();
 	if (!bird.launched)
 	{
-        if (IsMouseButtonDown(0))
-        {
-            Entity& bird = angrybirds->birds.back();
-            bird.pos.x = Clamp(mouse_pos.x, slingshot_pos.x - 200.0f, slingshot_pos.x);
-            bird.pos.y = Clamp(mouse_pos.y, slingshot_pos.y - 150.0f, slingshot_pos.y + 150.0f);
-            bird.grabbed = true;
-        }
+	    if (IsMouseButtonDown(0))
+	    {
+	        Entity& bird = angrybirds->entities.back();
+	        bird.pos.x = Clamp(mouse_pos.x, slingshot_pos.x - 200.0f, slingshot_pos.x);
+	        bird.pos.y = Clamp(mouse_pos.y, slingshot_pos.y - 150.0f, slingshot_pos.y + 150.0f);
+	        bird.grabbed = true;
+	    }
 
-        if (IsMouseButtonReleased(0))
-        {
-            Entity& bird = angrybirds->birds.back();
-            Vector2 launch_dir = Vector2Normalize(slingshot_pos - bird.pos);
-            Vector2 launch_force = launch_dir * Vector2Length(slingshot_pos - bird.pos) * 5.0f;
-            bird.vel = launch_force * bird.mass_inverse;
-            bird.gravity_scale = 1.0f;
-            bird.coeff_restitution = 0.5f;
-            bird.launched = true;
-        }
+	    if (IsMouseButtonReleased(0))
+	    {
+	        Entity& bird = angrybirds->entities.back();
+	        Vector2 launch_dir = Vector2Normalize(slingshot_pos - mouse_pos);
+	        Vector2 launch_force = launch_dir * Vector2Length(slingshot_pos - mouse_pos) * 5.0f;
+	        bird.vel = launch_force * bird.mass_inverse;
+	        bird.gravity_scale = 1.0f;
+	        bird.coeff_restitution = 0.5f;
+	        bird.launched = true;
+	    }
 	}
 
-    if (!angrybirds->birds.empty()) 
-    {
-        if (!bird.grabbed && IsKeyPressed(KEY_SPACE))
-        {
-            if (bird.collider.type == COLLIDER_TYPE_CIRCLE)
-            {
-                bird.collider.type = COLLIDER_TYPE_AABB;
-                bird.collider.aabb.half_extents = { 20.0f, 20.0f };
-                bird.mass_inverse = 1.0f / 3.0f;
-                bird.color = BLUE;
+	if (!angrybirds->entities.empty())
+	{
+	    if (!bird.grabbed && IsKeyPressed(KEY_SPACE))
+	    {
+	        if (bird.collider.type == COLLIDER_TYPE_CIRCLE)
+	        {
+	            bird.collider.type = COLLIDER_TYPE_AABB;
+	            bird.collider.aabb.half_extents = { 20.0f, 20.0f };
+	            bird.mass_inverse = 1.0f / 3.0f;
+	            bird.color = BLUE;
 
-            }
-            else if (bird.collider.type == COLLIDER_TYPE_AABB)
-            {
-                bird.collider.type = COLLIDER_TYPE_CIRCLE;
-                bird.collider.circle.radius = 20.0f;
-                bird.mass_inverse = 1.0f / 2.0f;
-                bird.color = RED;
-            }
-        }
-    }
+	        }
+	        else if (bird.collider.type == COLLIDER_TYPE_AABB)
+	        {
+	            bird.collider.type = COLLIDER_TYPE_CIRCLE;
+	            bird.collider.circle.radius = 20.0f;
+	            bird.mass_inverse = 1.0f / 2.0f;
+	            bird.color = RED;
+	        }
+	    }
+	}
 
+	for (Entity& entity : angrybirds->entities)
+	{
+	    entity.collision = false;
+	    EntityUpdate(entity, dt);
+	}
 
-    //COLLISIONS AGAINST GROUND
-
-    for (Entity& g : angrybirds->ground)
-    {
-        for (Entity& e : angrybirds->birds)
-        {
-			CollisionFunc func = COLLISION_TABLE[e.collider.type][g.collider.type];
-			bool collision = func(e.pos, e.collider, g.pos, g.collider, nullptr);
-			if (collision)
-			{
-				e.collision = true;
-				e.destroy = true;
-				angrybirds->birds.pop_back();
-			}
-        }
-
-        for (Entity& b : angrybirds->blocks)
-        {
-            CollisionFunc func = COLLISION_TABLE[b.collider.type][g.collider.type];
-            bool collision = func(b.pos, b.collider, g.pos, g.collider, &mtv);
-            if (collision)
-            {
-                b.pos += mtv;
-
-                Vector2 normal = Vector2Normalize(mtv);
-                float into_ground = Vector2DotProduct(b.vel, normal);
-                if (into_ground < 0.0f)
-                {
-                    b.vel -= normal * into_ground;
-                }
-                
-            }
-        }
-
-        for (Entity& p : angrybirds->pigs)
-        {
-            CollisionFunc func = COLLISION_TABLE[p.collider.type][g.collider.type];
-            bool collision = func(p.pos, p.collider, g.pos, g.collider, &mtv);
-            if (collision)
-            {
-                p.pos += mtv;
-
-                Vector2 normal = Vector2Normalize(mtv);
-                float into_ground = Vector2DotProduct(p.vel, normal);
-                if (into_ground < 0.0f)
-                {
-                    p.vel -= normal * into_ground;
-                }
-
-            }
-        }
-        
-    }
-
-    //COLLISIONS AGAINST BLOCKS
-
-    for (Entity& b : angrybirds->blocks)
-    {
-        for (Entity& e : angrybirds->birds)
-        {
-            CollisionFunc func = COLLISION_TABLE[e.collider.type][b.collider.type];
-            bool collision = func(e.pos, e.collider, b.pos, b.collider, &mtv);
-            if (collision)
-            {
-                e.pos += mtv;
-            }
-        }
-
-        for (Entity& p : angrybirds->pigs)
-        {
-            CollisionFunc func = COLLISION_TABLE[p.collider.type][b.collider.type];
-            bool collision = func(p.pos, p.collider, b.pos, b.collider, &mtv);
-            if (collision)
-            {
-                p.pos += mtv;
-
-                Vector2 normal = Vector2Normalize(mtv);
-                float into_boxY = Vector2DotProduct(p.vel, normal);
-                if (into_boxY < 0.0f)
-                {
-                    p.vel -= normal * into_boxY;
-                }
-
-            }
-        }
-
-    }
-
-
-    for (Entity& e : angrybirds->birds)
-    {
-        e.collision = false;
-        EntityUpdate(e, dt);
-    }
-
-    for (Entity& b : angrybirds->blocks)
-    {
-        b.collision = false;
-        EntityUpdate(b, dt);
-    }
-
-    for (Entity& p : angrybirds->pigs)
-    {
-        p.collision = false;
-        EntityUpdate(p, dt);
-    }
-
-    for (Entity& g : angrybirds->ground)
-    {
-        g.collision = false;
-        EntityUpdate(g, dt);
-    }
-
-    std::vector<EntityHit> hitsBlocks = WorldDetectCollisions(angrybirds->blocks);
-    WorldResolveCollisions(hitsBlocks);
-
-    std::vector<EntityHit> hitsPigs = WorldDetectCollisions(angrybirds->pigs);
-    WorldResolveCollisions(hitsPigs);
-
-    std::vector<EntityHit> hitsBirds = WorldDetectCollisions(angrybirds->birds);
-    WorldResolveCollisions(hitsBirds);
+	std::vector<EntityHit> hits = WorldDetectCollisions(angrybirds->entities);
+	WorldResolveCollisions(hits);
 }
 
 void AppDrawAngryBirds(const AngryBirds& angrybirds)
@@ -733,29 +640,8 @@ void AppDrawAngryBirds(const AngryBirds& angrybirds)
 
     DrawRectangle(240.0f, (float)GetScreenHeight() - 250.0f, 20.0f, 250.0f, BROWN);
     DrawCircleV({ 250.0f, (float)GetScreenHeight() - 250.0f }, 5.0f, BLACK);
-	for (const Entity& g : angrybirds.ground)
-	{
-		DrawCollider(g.pos, g.collider, g.color);
-	}
-
-    for (const Entity& p : angrybirds.pigs)
+    for (const Entity& entity : angrybirds.entities)
     {
-        DrawCollider(p.pos, p.collider, p.color);
+        DrawCollider(entity.pos, entity.collider, entity.color);
     }
-
-    for (const Entity& b : angrybirds.blocks)
-    {
-        DrawCollider(b.pos, b.collider, b.color);
-    }
-
-    for (const Entity& e : angrybirds.birds)
-    {
-        DrawCollider(e.pos, e.collider, e.color);
-    }
-
-    Vector2 slingshot_pos = { 250.0f, (float)GetScreenHeight() - 250.0f };
-    Vector2 mouse_pos = GetMousePosition();
-	float launch_length = Vector2Length(slingshot_pos - mouse_pos) / 100.0f;
-
-	
 }
