@@ -88,6 +88,7 @@ struct Entity
 
     float toughness;
     bool grabbed = false;
+    bool launched = false;
 };
 
 struct EntityHit

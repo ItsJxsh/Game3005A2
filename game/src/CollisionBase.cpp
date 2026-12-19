@@ -18,8 +18,25 @@ bool HitTestCircles(Vector2 pos_a, float radius_a, Vector2 pos_b, float radius_b
 // MTV resolves A from B (points from B to A)
 bool HitTestAABBs(Vector2 pos_a, Vector2 half_extents_a, Vector2 pos_b, Vector2 half_extents_b, Vector2* mtv)
 {
-    // TODO -- complete this xD
-    return false;
+    bool collision = CheckCollisionRecs(RecFromAABB(pos_a, half_extents_a), RecFromAABB(pos_b, half_extents_b));
+    if (collision && mtv != nullptr)
+    {
+        float left = (pos_b.x - half_extents_b.x) - (pos_a.x + half_extents_a.x);
+        float right = (pos_b.x + half_extents_b.x) - (pos_a.x - half_extents_a.x);
+        float bottom = (pos_b.y - half_extents_b.y) - (pos_a.y + half_extents_a.y);
+        float top = (pos_b.y + half_extents_b.y) - (pos_a.y - half_extents_a.y);
+        float overlapX = (abs(left) < abs(right)) ? left : right;
+        float overlapY = (abs(bottom) < abs(top)) ? bottom : top;
+        if (abs(overlapX) < abs(overlapY))
+        {
+            *mtv = { overlapX, 0.0f };
+        }
+        else
+        {
+            *mtv = { 0.0f, overlapY };
+        }
+    }
+    return collision;
 }
 
 // MTV resolves A from B (points from B to A)
@@ -78,6 +95,21 @@ bool HitTestCirclePlane(Vector2 pos_circle, float radius, Vector2 pos_plane, Vec
         *mtv = normal * (radius - proj);
     }
     return collision;
+}
+
+bool HitTestAABBPlane(Vector2 pos_aabb, Vector2 half_extents, Vector2 pos_plane, Vector2 normal, Vector2* mtv)
+{
+    Vector2 to_aabb = pos_aabb - pos_plane;
+    float dist = Vector2DotProduct(to_aabb, normal);
+    float radius = half_extents.x * abs(normal.x) + half_extents.y * abs(normal.y);
+
+    bool collision = dist <= radius;
+    if (collision && mtv != nullptr)
+    {
+        *mtv = normal * (radius - dist);
+    }
+    return collision;
+
 }
 
 ///////////////////////////////

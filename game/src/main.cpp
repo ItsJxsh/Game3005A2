@@ -463,7 +463,6 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
     float dt = GetFrameTime();
 	Vector2 slingshot_pos = { 250.0f, (float)GetScreenHeight() - 250.0f };
     Vector2 mouse_pos = GetMousePosition();
-    Vector2 launch_dir = Vector2Normalize(slingshot_pos - mouse_pos);
 
     if (angrybirds->birds.empty()) 
     {
@@ -473,27 +472,32 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
         bird.collider.circle.radius = 25.0f;
         bird.color = RED;
         bird.gravity_scale = 0.0f;
-        bird.mass_inverse = 1.0f / 3.0f;
+        bird.mass_inverse = 1.0f / 2.0f;
+        bird.coeff_restitution = 0.5f;
+        bird.coeff_friction = 0.5f;
         angrybirds->birds.push_back(bird);
     }
 	
     Entity& bird = angrybirds->birds.back();
-	if (CheckCollisionPointCircle(mouse_pos, bird.pos, bird.collider.circle.radius))
+	if (!bird.launched)
 	{
         if (IsMouseButtonDown(0))
         {
             Entity& bird = angrybirds->birds.back();
-            bird.pos = mouse_pos;
-			bird.grabbed = true;
+            bird.pos.x = Clamp(mouse_pos.x, slingshot_pos.x - 200.0f, slingshot_pos.x);
+            bird.pos.y = Clamp(mouse_pos.y, slingshot_pos.y - 150.0f, slingshot_pos.y + 150.0f);
+            bird.grabbed = true;
         }
 
         if (IsMouseButtonReleased(0))
         {
             Entity& bird = angrybirds->birds.back();
-            Vector2 launch_force = launch_dir * Vector2Length(slingshot_pos - mouse_pos) * 0.7f;
-            bird.vel = launch_force / bird.mass_inverse;
+            Vector2 launch_dir = Vector2Normalize(slingshot_pos - bird.pos);
+            Vector2 launch_force = launch_dir * Vector2Length(slingshot_pos - bird.pos) * 5.0f;
+            bird.vel = launch_force * bird.mass_inverse;
             bird.gravity_scale = 1.0f;
             bird.coeff_restitution = 0.5f;
+            bird.launched = true;
         }
 	}
 
@@ -505,7 +509,7 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
             {
                 bird.collider.type = COLLIDER_TYPE_AABB;
                 bird.collider.aabb.half_extents = { 25.0f, 25.0f };
-                bird.mass_inverse = 1.0f / 5.0f;
+                bird.mass_inverse = 1.0f / 3.0f;
                 bird.color = BLUE;
 
             }

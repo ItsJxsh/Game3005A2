@@ -88,6 +88,20 @@ bool HitTestPlaneCircle(Vector2 pos_a, Collider col_a, Vector2 pos_b, Collider c
     return collision;
 }
 
+bool HitTestAABBPlane(Vector2 pos_a, Collider col_a, Vector2 pos_b, Collider col_b, Vector2* mtv)
+{
+    bool collision = HitTestAABBPlane(pos_a, col_a.aabb.half_extents, pos_b, col_b.plane.normal, mtv);
+    return collision;
+}
+
+bool HitTestPlaneAABB(Vector2 pos_a, Collider col_a, Vector2 pos_b, Collider col_b, Vector2* mtv)
+{
+    bool collision = HitTestAABBPlane(pos_b, col_b.aabb.half_extents, pos_a, col_a.plane.normal, mtv);
+    if (collision && mtv != nullptr)
+        *mtv *= -1.0f;
+    return collision;
+}
+
 //////////////////////////////
 // Collider overloads end ////
 //////////////////////////////
@@ -97,7 +111,7 @@ CollisionFunc COLLISION_TABLE[5][5] =
     // NONE      // CIRCLE              // AABB             //CAPSULE            // PLANE
     HitTestNone, HitTestNone,           HitTestNone,        HitTestNone,          HitTestNone,          // NONE
     HitTestNone, HitTestCircles,        HitTestCircleAABB,  HitTestCircleCapsule, HitTestCirclePlane,   // CIRCLE
-    HitTestNone, HitTestAABBCircle,     HitTestAABBs,       HitTestAABBCapsule,   HitTestNone,          // AABBs
+    HitTestNone, HitTestAABBCircle,     HitTestAABBs,       HitTestAABBCapsule,   HitTestAABBPlane,          // AABBs
     HitTestNone, HitTestCapsuleCircle,  HitTestCapsuleAABB, HitTestCapsules,      HitTestNone,          // CAPSULE
-    HitTestNone, HitTestPlaneCircle,    HitTestNone,        HitTestNone,          HitTestNone           // PLANE
+    HitTestNone, HitTestPlaneCircle,    HitTestPlaneAABB,   HitTestNone,          HitTestNone           // PLANE
 };
