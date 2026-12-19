@@ -511,7 +511,7 @@ void AppInitAngryBirds(AngryBirds* angrybirds)
             entity.color = BROWN;
             entity.collider.type = COLLIDER_TYPE_AABB;
             entity.collider.aabb.half_extents = {35.0f, 35.0f };
-            entity.coeff_friction = 0.5f;
+            entity.coeff_friction = 0.4f;
             entity.coeff_restitution = 0.25f;
             entity.mass_inverse = 1 / 2.0f;
             entity.gravity_scale = 1.0f;
@@ -522,7 +522,7 @@ void AppInitAngryBirds(AngryBirds* angrybirds)
             entity.color = GREEN;
             entity.collider.type = COLLIDER_TYPE_CIRCLE;
             entity.collider.circle.radius = 20.0f;
-            entity.coeff_friction = 0.5f;
+            entity.coeff_friction = 0.2f;
             entity.coeff_restitution = 0.25f;
             entity.mass_inverse = 1 / 2.0f;
             entity.gravity_scale = 1.0f;
@@ -621,10 +621,10 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
 	    }
 	}
 
-	for (Entity& entity : angrybirds->entities)
+	for (Entity& a : angrybirds->entities)
 	{
-	    entity.collision = false;
-	    EntityUpdate(entity, dt);
+	    a.collision = false;
+	    EntityUpdate(a, dt);
 	}
 
 	std::vector<EntityHit> hits = WorldDetectCollisions(angrybirds->entities);

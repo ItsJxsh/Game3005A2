@@ -14,6 +14,7 @@ std::vector<EntityHit> WorldDetectCollisions(const std::vector<Entity>& entities
             CollisionFunc func = COLLISION_TABLE[a.collider.type][b.collider.type];
             bool collision = func(a.pos, a.collider, b.pos, b.collider, &mtv);
 
+
             EntityHit hit{};
             if (collision)
             {
