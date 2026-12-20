@@ -412,7 +412,15 @@ void AppDrawColliderTest(ColliderTest& test)
     test.b.collider = test.templates[type_b];
 }
 
+/*
 
+///////////////////////////////////////////////////////////////////////////////////////////////////////
+
+THIS IS THE BEGINING OF ANGRY BIRD SHIT IF THAT HELPS :)
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////
+
+*/
 
 void AppInitAngryBirds(AngryBirds* angrybirds)
 {
@@ -425,7 +433,7 @@ void AppInitAngryBirds(AngryBirds* angrybirds)
     ground.color = GRAY;
     ground.collider.type = COLLIDER_TYPE_AABB;
     ground.collider.aabb.half_extents = { 800.0f, 20.0f };
-	ground.coeff_restitution = 0.5f;
+	ground.coeff_restitution = 0.0f;
 	ground.coeff_friction = 0.5f;
 	angrybirds->entities.push_back(ground);
 
@@ -526,7 +534,7 @@ void AppInitAngryBirds(AngryBirds* angrybirds)
             entity.coeff_restitution = 0.25f;
             entity.mass_inverse = 1 / 3.0f;
             entity.gravity_scale = 1.0f;
-            entity.toughness = 100.0f;
+            entity.toughness = 150.0f;
         }
 	}
 
@@ -597,6 +605,7 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
             NewBird->gravity_scale = 1.0f;
             NewBird->coeff_restitution = 0.5f;
             NewBird->launched = true;
+            NewBird->lifespan = 5.0f;
 	    }
 	}
 
@@ -626,6 +635,15 @@ void AppUpdateAngryBirds(AngryBirds* angrybirds)
 	{
 	    a.collision = false;
 	    EntityUpdate(a, dt);
+
+        //decrement bird lifespan
+        if (a.entity_type == BIRD && a.lifespan) 
+        {
+            a.lifespan -= dt;
+            if (a.lifespan <= 0.0f)
+                a.marked_destroy = true;
+        }
+
 	}
 
 	std::vector<EntityHit> hits = WorldDetectCollisions(angrybirds->entities);
